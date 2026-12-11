@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jigoe Admin | Marketers</title>
+    <link rel="stylesheet" th:href="@{/css/jigoe.css}" href="../../static/css/jigoe.css">
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">J</span>
+            <span class="brand-text"><strong>Jigoe</strong><small>Admin</small></span>
+        </div>
+        <nav class="side-nav">
+            <a th:href="@{/super-admin/dashboard}">Dashboard</a>
+            <a th:href="@{/super-admin/marketers}" class="active" aria-current="page">Marketers</a>
+            <a th:href="@{/super-admin/schools}">Schools</a>
+            <a th:href="@{/super-admin/withdrawals}">Withdrawals</a>
+        </nav>
+        <div class="side-user">
+            <div class="side-user-meta"><strong>Super admin</strong></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="icon-btn" type="submit" aria-label="Log out" title="Log out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+            </form>
+        </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="content">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+            <div class="topbar-title"><h1>Marketers</h1></div>
+        </header>
+
+        <main class="page">
+            <div class="alert alert-error" th:if="${error}"><span th:text="${error}">Error</span></div>
+
+            <div class="card" th:if="${createdName}">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Marketer created</h2>
+                        <p class="card-sub">The password is shown only once. Copy the message below and send it to the marketer now.</p>
+                    </div>
+                </div>
+                <pre class="pre-box" id="msg" th:inline="text">Hi [[${createdName}]],
+Your Jigoe marketer account is ready.
+Login: LOGIN_URL
+Email: [[${createdEmail}]]
+Password: [[${createdPassword}]]
+Your referral code: [[${createdCode}]]
+Give this code to every school you invite.</pre>
+                <button class="btn btn-primary" type="button" id="copyBtn">Copy message</button>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Add a marketer</h2>
+                    </div>
+                </div>
+                <form th:action="@{/super-admin/marketers}" method="post">
+                    <div class="form-grid">
+                        <label class="field"><span class="label">Full name</span><input class="input" type="text" name="name" required></label>
+                        <label class="field"><span class="label">Email</span><input class="input" type="email" name="email" required></label>
+                        <label class="field"><span class="label">Phone</span><input class="input" type="text" name="phone" required></label>
+                    </div>
+                    <div class="form-actions"><button class="btn btn-primary" type="submit">Create marketer</button></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">All marketers</h2>
+                    </div>
+                </div>
+                <p class="muted" th:if="${#lists.isEmpty(marketers)}">No marketers yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(marketers)}">
+                    <table class="table stack">
+                        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Referral code</th><th>Joined</th></tr></thead>
+                        <tbody>
+                        <tr th:each="m : ${marketers}">
+                            <td class="cell-main" data-label="Name" th:text="${m.name}">Name</td>
+                            <td data-label="Email" th:text="${m.email}">email</td>
+                            <td data-label="Phone" th:text="${m.phone}">phone</td>
+                            <td data-label="Referral code"><span class="code-pill" th:text="${m.referralCode}">JGE-XXXXXX</span></td>
+                            <td class="nowrap" data-label="Joined" th:text="${#temporals.format(m.createdAt, 'dd MMM yyyy')}">date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.getElementById('menuBtn').addEventListener('click', function () {
+        document.body.classList.add('nav-open');
+    });
+    document.getElementById('scrim').addEventListener('click', function () {
+        document.body.classList.remove('nav-open');
+    });
+</script>
+<script>
+    var msg = document.getElementById('msg');
+    var copyBtn = document.getElementById('copyBtn');
+    if (msg) {
+        msg.textContent = msg.textContent.replace('LOGIN_URL', window.location.origin + '/login');
+    }
+    if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+            navigator.clipboard.writeText(msg.textContent).then(function () {
+                copyBtn.textContent = 'Copied';
+            });
+        });
+    }
+</script>
+</body>
+</html>

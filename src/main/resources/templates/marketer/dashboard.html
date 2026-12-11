@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jigoe Marketers | Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/jigoe.css}" href="../../static/css/jigoe.css">
+</head>
+<body>
+<header class="m-header">
+    <div class="m-header-inner">
+        <div class="brand">
+            <span class="brand-mark">J</span>
+            <span class="brand-text"><strong>Jigoe</strong><small>Marketers</small></span>
+        </div>
+        <div class="m-user">
+            <span class="avatar" th:text="${#strings.substring(user.name, 0, 1)}">M</span>
+            <span class="m-user-name" th:text="${user.name}">Name</span>
+            <form th:action="@{/logout}" method="post">
+                <button class="btn btn-ghost btn-sm" type="submit">Log out</button>
+            </form>
+        </div>
+    </div>
+</header>
+
+<div class="m-shell">
+    <nav class="m-tabs" role="tablist" aria-label="Dashboard sections">
+        <button class="m-tab" type="button" role="tab" id="tab-home" aria-controls="panel-home" aria-selected="true" data-tab="home">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>
+            <span>Home</span>
+        </button>
+        <button class="m-tab" type="button" role="tab" id="tab-schools" aria-controls="panel-schools" aria-selected="false" data-tab="schools">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"/></svg>
+            <span>Schools</span>
+        </button>
+        <button class="m-tab" type="button" role="tab" id="tab-earnings" aria-controls="panel-earnings" aria-selected="false" data-tab="earnings">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+            <span>Earnings</span>
+        </button>
+        <button class="m-tab" type="button" role="tab" id="tab-withdraw" aria-controls="panel-withdraw" aria-selected="false" data-tab="withdraw">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg>
+            <span>Withdraw</span>
+            <span class="tab-dot" th:if="${dash.pending.signum() > 0}" title="Withdrawal waiting"></span>
+        </button>
+        <button class="m-tab" type="button" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false" data-tab="profile">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"/></svg>
+            <span>Profile</span>
+        </button>
+    </nav>
+
+    <main class="page">
+        <div class="alert alert-error" th:if="${error}"><span th:text="${error}">Error</span></div>
+        <div class="alert alert-success" th:if="${success}"><span th:text="${success}">Success</span></div>
+
+        <section class="tab-panel" role="tabpanel" id="panel-home" aria-labelledby="tab-home">
+            <div class="hero">
+                <h2 th:text="'Welcome, ' + ${user.name}">Welcome</h2>
+                <p>Your referral code. Give it to every school you invite.</p>
+                <div class="hero-code" id="refCode" th:text="${user.referralCode}">JGE-XXXXXX</div>
+                <div class="hero-actions">
+                    <button class="btn btn-light" type="button" id="copyCode">Copy code</button>
+                    <button class="btn btn-secondary" type="button" data-go="withdraw">Withdraw earnings</button>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat stat-primary">
+                    <div class="stat-label">Available to withdraw</div>
+                    <div class="stat-value" th:text="'NGN ' + ${#numbers.formatDecimal(dash.available, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Total earned</div>
+                    <div class="stat-value" th:text="'NGN ' + ${#numbers.formatDecimal(dash.totalEarned, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Waiting to be paid</div>
+                    <div class="stat-value" th:text="'NGN ' + ${#numbers.formatDecimal(dash.pending, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Paid out</div>
+                    <div class="stat-value" th:text="'NGN ' + ${#numbers.formatDecimal(dash.paidOut, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</div>
+                </div>
+            </div>
+        </section>
+        <section class="tab-panel" role="tabpanel" id="panel-schools" aria-labelledby="tab-schools">
+            <div class="card">
+                <div class="card-head"><h2 class="card-title">Schools you brought</h2></div>
+                <p class="muted" th:if="${#lists.isEmpty(dash.schools)}">No schools yet. Share your referral code.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(dash.schools)}">
+                    <table class="table stack">
+                        <thead><tr><th>School</th><th>Status</th><th>Latest term</th><th class="num">Students</th><th class="num">Cards sold</th><th class="num">You earned</th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${dash.schools}">
+                            <td class="cell-main" data-label="School" th:text="${s.referral.schoolName}">School</td>
+                            <td data-label="Status"><span class="badge" th:classappend="${s.referral.status.name()}" th:text="${s.referral.status}">REGISTERED</span></td>
+                            <td data-label="Latest term" th:text="${#lists.isEmpty(s.terms)} ? '-' : ${s.terms[0].termLabel}">-</td>
+                            <td class="num" data-label="Students" th:text="${#lists.isEmpty(s.terms) or s.terms[0].totalStudents == null} ? '-' : ${s.terms[0].totalStudents}">-</td>
+                            <td class="num" data-label="Cards sold" th:text="${#lists.isEmpty(s.terms)} ? '-' : ${s.terms[0].cardsSold}">-</td>
+                            <td class="num strong" data-label="You earned" th:text="'NGN ' + ${#numbers.formatDecimal(s.earned, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section class="tab-panel" role="tabpanel" id="panel-earnings" aria-labelledby="tab-earnings">
+            <div class="card">
+                <div class="card-head"><h2 class="card-title">Commission history</h2></div>
+                <p class="muted" th:if="${#lists.isEmpty(dash.records)}">Nothing yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(dash.records)}">
+                    <table class="table stack">
+                        <thead><tr><th>Date</th><th>School</th><th>Term</th><th>Source</th><th class="num">Jigoe received</th><th class="num">Rate</th><th class="num">Your commission</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${dash.records}">
+                            <td class="nowrap" data-label="Date" th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy')}">date</td>
+                            <td class="cell-main" data-label="School" th:text="${r.referral.schoolName}">School</td>
+                            <td data-label="Term" th:text="${r.termLabel}">Term</td>
+                            <td data-label="Source" th:text="${r.units != null ? r.units + ' cards x NGN ' + #numbers.formatDecimal(r.unitPrice, 1, 'COMMA', 0, 'POINT') : 'Subscription' + (r.periodLabel != null ? ' (' + r.periodLabel + ')' : '')}">Source</td>
+                            <td class="num" data-label="Jigoe received" th:text="${#numbers.formatDecimal(r.amountReceived, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            <td class="num" data-label="Rate" th:text="${#numbers.formatPercent(r.rate, 1, 0)}">20%</td>
+                            <td class="num strong" data-label="Your commission" th:text="${#numbers.formatDecimal(r.commissionAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section class="tab-panel" role="tabpanel" id="panel-withdraw" aria-labelledby="tab-withdraw">
+            <div class="card">
+                <div class="card-head"><h2 class="card-title">Withdraw</h2></div>
+                <p class="muted" th:if="${dash.pending.signum() > 0}">You have a withdrawal waiting to be paid. You can request another once it is processed.</p>
+                <p class="muted" th:if="${user.bankDetails == null or #strings.isEmpty(user.bankDetails)}">Add your bank details first. <button class="btn btn-secondary btn-sm" type="button" data-go="profile">Add bank details</button></p>
+                <div class="balance"><span>Available to withdraw</span><strong th:text="'NGN ' + ${#numbers.formatDecimal(dash.available, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</strong></div>
+                <form th:action="@{/marketer/withdraw}" method="post">
+                    <label class="field"><span class="label">Amount (NGN)</span><input class="input" type="number" name="amount" step="0.01" min="1" th:max="${dash.available}" required></label>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" type="submit"
+                                th:disabled="${dash.pending.signum() > 0 or user.bankDetails == null or #strings.isEmpty(user.bankDetails)}">Request withdrawal</button>
+                    </div>
+                </form>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2 class="card-title">Withdrawal history</h2></div>
+                <p class="muted" th:if="${#lists.isEmpty(withdrawals)}">No withdrawals yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(withdrawals)}">
+                    <table class="table stack">
+                        <thead><tr><th>Requested</th><th class="num">Amount</th><th>Status</th><th>Paid on</th><th>Note</th></tr></thead>
+                        <tbody>
+                        <tr th:each="w : ${withdrawals}">
+                            <td class="nowrap" data-label="Requested" th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy')}">date</td>
+                            <td class="num" data-label="Amount" th:text="'NGN ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</td>
+                            <td data-label="Status"><span class="badge" th:classappend="${w.status.name()}" th:text="${w.status}">REQUESTED</span></td>
+                            <td class="nowrap" data-label="Paid on" th:text="${w.paidAt != null} ? ${#temporals.format(w.paidAt, 'dd MMM yyyy')} : '-'">-</td>
+                            <td data-label="Note" th:text="${w.reference != null} ? ${w.reference} : '-'">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+        <section class="tab-panel" role="tabpanel" id="panel-profile" aria-labelledby="tab-profile">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">My profile</h2></div>
+                    <dl class="kv">
+                        <div class="kv-row"><dt>Full name</dt><dd th:text="${user.name}">Name</dd></div>
+                        <div class="kv-row"><dt>Email</dt><dd th:text="${user.email}">email</dd></div>
+                        <div class="kv-row"><dt>Phone</dt><dd th:text="${user.phone}">phone</dd></div>
+                        <div class="kv-row"><dt>Referral code</dt><dd th:text="${user.referralCode}">JGE-XXXXXX</dd></div>
+                    </dl>
+                </div>
+                <div class="card">
+                    <div class="card-head"><h2 class="card-title">Bank details</h2></div>
+                    <form th:action="@{/marketer/bank-details}" method="post">
+                        <label class="field"><span class="label">Bank name, account number, account name</span><textarea class="textarea" name="bankDetails" rows="3" required th:text="${user.bankDetails}"></textarea></label>
+                        <div class="form-actions"><button class="btn btn-primary" type="submit">Save</button></div>
+                    </form>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Change password</h2>
+                        <p class="card-sub">Replace the password you were given with your own. Use at least 8 characters.</p>
+                    </div>
+                </div>
+                <form th:action="@{/marketer/password}" method="post">
+                    <div class="form-grid">
+                        <label class="field"><span class="label">Current password</span><input class="input" type="password" name="currentPassword" autocomplete="current-password" required></label>
+                        <label class="field"><span class="label">New password</span><input class="input" type="password" name="newPassword" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+                        <label class="field"><span class="label">Confirm new password</span><input class="input" type="password" name="confirmPassword" autocomplete="new-password" minlength="8" maxlength="72" required></label>
+                    </div>
+                    <div class="form-actions"><button class="btn btn-primary" type="submit">Change password</button></div>
+                </form>
+            </div>
+        </section>
+    </main>
+</div>
+<script>
+    (function () {
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.m-tab'));
+
+        function show(name) {
+            if (!document.getElementById('panel-' + name)) { name = 'home'; }
+            tabs.forEach(function (tab) {
+                var on = tab.dataset.tab === name;
+                tab.setAttribute('aria-selected', on);
+                tab.tabIndex = on ? 0 : -1;
+                document.getElementById('panel-' + tab.dataset.tab).hidden = !on;
+            });
+            try { sessionStorage.setItem('jigoeTab', name); } catch (e) {}
+        }
+
+        function go(name) {
+            show(name);
+            history.replaceState(null, '', '#' + name);
+            window.scrollTo(0, 0);
+        }
+
+        tabs.forEach(function (tab, i) {
+            tab.addEventListener('click', function () { go(tab.dataset.tab); });
+            tab.addEventListener('keydown', function (e) {
+                var step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+                if (!step) { return; }
+                var next = tabs[(i + step + tabs.length) % tabs.length];
+                go(next.dataset.tab);
+                next.focus();
+            });
+        });
+
+        document.querySelectorAll('[data-go]').forEach(function (button) {
+            button.addEventListener('click', function () { go(button.dataset.go); });
+        });
+
+        var copy = document.getElementById('copyCode');
+        copy.addEventListener('click', function () {
+            navigator.clipboard.writeText(document.getElementById('refCode').textContent).then(function () {
+                copy.textContent = 'Copied';
+            });
+        });
+
+        // Stay on the same tab after a form submit reloads the page.
+        var saved = '';
+        try { saved = sessionStorage.getItem('jigoeTab'); } catch (e) {}
+        show(location.hash.slice(1) || saved || 'home');
+    })();
+</script>
+</body>
+</html>

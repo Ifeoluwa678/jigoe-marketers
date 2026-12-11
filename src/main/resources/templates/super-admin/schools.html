@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jigoe Admin | Schools</title>
+    <link rel="stylesheet" th:href="@{/css/jigoe.css}" href="../../static/css/jigoe.css">
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">J</span>
+            <span class="brand-text"><strong>Jigoe</strong><small>Admin</small></span>
+        </div>
+        <nav class="side-nav">
+            <a th:href="@{/super-admin/dashboard}">Dashboard</a>
+            <a th:href="@{/super-admin/marketers}">Marketers</a>
+            <a th:href="@{/super-admin/schools}" class="active" aria-current="page">Schools</a>
+            <a th:href="@{/super-admin/withdrawals}">Withdrawals</a>
+        </nav>
+        <div class="side-user">
+            <div class="side-user-meta"><strong>Super admin</strong></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="icon-btn" type="submit" aria-label="Log out" title="Log out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+            </form>
+        </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="content">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+            <div class="topbar-title"><h1>Schools</h1></div>
+        </header>
+
+        <main class="page">
+            <div class="alert alert-error" th:if="${error}"><span th:text="${error}">Error</span></div>
+            <div class="alert alert-success" th:if="${success}"><span th:text="${success}">Success</span></div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Link a school to a marketer</h2>
+                        <p class="card-sub">Use this when a registration form arrives with a referral code.</p>
+                    </div>
+                </div>
+                <form th:action="@{/super-admin/schools}" method="post">
+                    <div class="form-grid">
+                        <label class="field"><span class="label">School name</span><input class="input" type="text" name="schoolName" required></label>
+                        <label class="field"><span class="label">Referral code</span><input class="input" type="text" name="referralCode" placeholder="JGE-XXXXXX" required></label>
+                    </div>
+                    <div class="form-actions"><button class="btn btn-primary" type="submit">Link school</button></div>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">All referred schools</h2>
+                    </div>
+                </div>
+                <p class="muted" th:if="${#lists.isEmpty(schools)}">No schools yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(schools)}">
+                    <table class="table stack">
+                        <thead><tr><th>School</th><th>Marketer</th><th>Code</th><th>Status</th><th>Linked</th><th></th></tr></thead>
+                        <tbody>
+                        <tr th:each="s : ${schools}">
+                            <td class="cell-main" data-label="School" th:text="${s.schoolName}">School</td>
+                            <td data-label="Marketer" th:text="${s.marketer.name}">Marketer</td>
+                            <td class="nowrap" data-label="Code" th:text="${s.marketer.referralCode}">JGE-XXXXXX</td>
+                            <td data-label="Status"><span class="badge" th:classappend="${s.status.name()}" th:text="${s.status}">REGISTERED</span></td>
+                            <td class="nowrap" data-label="Linked" th:text="${#temporals.format(s.createdAt, 'dd MMM yyyy')}">date</td>
+                            <td data-label=""><a class="btn btn-secondary btn-sm" th:href="@{/super-admin/schools/{id}(id=${s.id})}">Open</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.getElementById('menuBtn').addEventListener('click', function () {
+        document.body.classList.add('nav-open');
+    });
+    document.getElementById('scrim').addEventListener('click', function () {
+        document.body.classList.remove('nav-open');
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jigoe Admin | Withdrawals</title>
+    <link rel="stylesheet" th:href="@{/css/jigoe.css}" href="../../static/css/jigoe.css">
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">J</span>
+            <span class="brand-text"><strong>Jigoe</strong><small>Admin</small></span>
+        </div>
+        <nav class="side-nav">
+            <a th:href="@{/super-admin/dashboard}">Dashboard</a>
+            <a th:href="@{/super-admin/marketers}">Marketers</a>
+            <a th:href="@{/super-admin/schools}">Schools</a>
+            <a th:href="@{/super-admin/withdrawals}" class="active" aria-current="page">Withdrawals</a>
+        </nav>
+        <div class="side-user">
+            <div class="side-user-meta"><strong>Super admin</strong></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="icon-btn" type="submit" aria-label="Log out" title="Log out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+            </form>
+        </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="content">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+            <div class="topbar-title"><h1>Withdrawals</h1></div>
+        </header>
+
+        <main class="page">
+            <div class="alert alert-error" th:if="${error}"><span th:text="${error}">Error</span></div>
+            <div class="alert alert-success" th:if="${success}"><span th:text="${success}">Success</span></div>
+
+            <section>
+                <div class="card-head"><h2 class="card-title">Waiting to be paid</h2></div>
+                <div class="card" th:if="${#lists.isEmpty(pending)}"><p class="muted">No pending withdrawals.</p></div>
+                <div class="req-grid" th:unless="${#lists.isEmpty(pending)}">
+                    <div class="card" th:each="w : ${pending}">
+                        <div class="req-top">
+                            <span class="avatar" th:text="${#strings.substring(w.marketer.name, 0, 1)}">N</span>
+                            <div>
+                                <div class="strong" th:text="${w.marketer.name}">Name</div>
+                                <div class="muted small" th:text="${w.marketer.phone}">phone</div>
+                            </div>
+                            <span class="req-amount" th:text="'NGN ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</span>
+                        </div>
+                        <div class="label">Pay to</div>
+                        <div class="bank-box" th:text="${w.bankDetails}">bank</div>
+                        <p class="muted small" th:text="'Requested ' + ${#temporals.format(w.requestedAt, 'dd MMM yyyy HH:mm')}">Requested</p>
+                        <div class="req-actions">
+                            <form class="inline-form" th:action="@{/super-admin/withdrawals/{id}/paid(id=${w.id})}" method="post">
+                                <input class="input" name="reference" placeholder="Transfer reference" aria-label="Transfer reference">
+                                <button class="btn btn-success" type="submit">Mark paid</button>
+                            </form>
+                            <form class="inline-form" th:action="@{/super-admin/withdrawals/{id}/reject(id=${w.id})}" method="post">
+                                <input class="input" name="reason" placeholder="Reason" aria-label="Reason for rejecting" required>
+                                <button class="btn btn-danger" type="submit">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">History</h2>
+                    </div>
+                </div>
+                <p class="muted" th:if="${#lists.isEmpty(history)}">Nothing yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(history)}">
+                    <table class="table stack">
+                        <thead><tr><th>Marketer</th><th class="num">Amount</th><th>Status</th><th>Requested</th><th>Paid on</th><th>Reference / reason</th></tr></thead>
+                        <tbody>
+                        <tr th:each="w : ${history}">
+                            <td class="cell-main" data-label="Marketer" th:text="${w.marketer.name}">Name</td>
+                            <td class="num" data-label="Amount" th:text="'NGN ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}">NGN 0.00</td>
+                            <td data-label="Status"><span class="badge" th:classappend="${w.status.name()}" th:text="${w.status}">PAID</span></td>
+                            <td class="nowrap" data-label="Requested" th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy')}">date</td>
+                            <td class="nowrap" data-label="Paid on" th:text="${w.paidAt != null} ? ${#temporals.format(w.paidAt, 'dd MMM yyyy')} : '-'">-</td>
+                            <td data-label="Reference / reason" th:text="${w.reference != null} ? ${w.reference} : '-'">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.getElementById('menuBtn').addEventListener('click', function () {
+        document.body.classList.add('nav-open');
+    });
+    document.getElementById('scrim').addEventListener('click', function () {
+        document.body.classList.remove('nav-open');
+    });
+</script>
+</body>
+</html>

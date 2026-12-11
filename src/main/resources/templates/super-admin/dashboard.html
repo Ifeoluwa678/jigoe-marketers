@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jigoe Admin | Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/jigoe.css}" href="../../static/css/jigoe.css">
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">J</span>
+            <span class="brand-text"><strong>Jigoe</strong><small>Admin</small></span>
+        </div>
+        <nav class="side-nav">
+            <a th:href="@{/super-admin/dashboard}" class="active" aria-current="page">Dashboard</a>
+            <a th:href="@{/super-admin/marketers}">Marketers</a>
+            <a th:href="@{/super-admin/schools}">Schools</a>
+            <a th:href="@{/super-admin/withdrawals}">Withdrawals</a>
+        </nav>
+        <div class="side-user">
+            <div class="side-user-meta"><strong>Super admin</strong></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="icon-btn" type="submit" aria-label="Log out" title="Log out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+            </form>
+        </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="content">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+            <div class="topbar-title"><h1>Dashboard</h1></div>
+        </header>
+
+        <main class="page">
+            <div class="card">
+                <h2 th:text="'Welcome, ' + ${user.name}">Welcome</h2>
+                <p class="muted">Link schools to marketers, record payments and pay out withdrawals from here.</p>
+            </div>
+
+            <div class="alert alert-warning" th:if="${pendingWithdrawals > 0}">
+                <div>
+                    <strong th:text="|${pendingWithdrawals} waiting to be paid|">2 waiting to be paid</strong>
+                    <p>Marketers have asked to withdraw their commission.</p>
+                    <a class="strong" th:href="@{/super-admin/withdrawals}">Review withdrawals</a>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="card">
+                    <h2 class="card-title">Schools</h2>
+                    <p class="card-sub">Link a school to a marketer and record its subscription or scratch card payments.</p>
+                    <div class="form-actions"><a class="btn btn-secondary btn-sm" th:href="@{/super-admin/schools}">Manage schools</a></div>
+                </div>
+                <div class="card">
+                    <h2 class="card-title">Withdrawals</h2>
+                    <p class="card-sub">See requests, send the money, then mark each one paid.</p>
+                    <div class="form-actions"><a class="btn btn-secondary btn-sm" th:href="@{/super-admin/withdrawals}">Open withdrawals</a></div>
+                </div>
+                <div class="card">
+                    <h2 class="card-title">Marketers</h2>
+                    <p class="card-sub">Create marketer accounts and see their referral codes.</p>
+                    <div class="form-actions"><a class="btn btn-secondary btn-sm" th:href="@{/super-admin/marketers}">Manage marketers</a></div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.getElementById('menuBtn').addEventListener('click', function () {
+        document.body.classList.add('nav-open');
+    });
+    document.getElementById('scrim').addEventListener('click', function () {
+        document.body.classList.remove('nav-open');
+    });
+</script>
+</body>
+</html>

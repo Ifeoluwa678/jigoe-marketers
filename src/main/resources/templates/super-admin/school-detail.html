@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jigoe Admin | School</title>
+    <link rel="stylesheet" th:href="@{/css/jigoe.css}" href="../../static/css/jigoe.css">
+</head>
+<body>
+<div class="shell">
+    <aside class="sidebar">
+        <div class="brand">
+            <span class="brand-mark">J</span>
+            <span class="brand-text"><strong>Jigoe</strong><small>Admin</small></span>
+        </div>
+        <nav class="side-nav">
+            <a th:href="@{/super-admin/dashboard}">Dashboard</a>
+            <a th:href="@{/super-admin/marketers}">Marketers</a>
+            <a th:href="@{/super-admin/schools}" class="active" aria-current="page">Schools</a>
+            <a th:href="@{/super-admin/withdrawals}">Withdrawals</a>
+        </nav>
+        <div class="side-user">
+            <div class="side-user-meta"><strong>Super admin</strong></div>
+            <form th:action="@{/logout}" method="post">
+                <button class="icon-btn" type="submit" aria-label="Log out" title="Log out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+            </form>
+        </div>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+    <div class="content">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+            <div class="topbar-title"><h1>School</h1></div>
+        </header>
+
+        <main class="page">
+            <div class="alert alert-error" th:if="${error}"><span th:text="${error}">Error</span></div>
+            <div class="alert alert-success" th:if="${success}"><span th:text="${success}">Success</span></div>
+
+            <div class="card">
+                <a class="back-link" th:href="@{/super-admin/schools}">&larr; All schools</a>
+                <div class="school-head">
+                    <div>
+                        <h2 th:text="${referral.schoolName}">School</h2>
+                        <p class="muted" th:text="${'Brought by ' + referral.marketer.name + ' (' + referral.marketer.referralCode + ')' + (referral.billingCycle != null ? ' - pays ' + referral.billingCycle : '')}">Marketer</p>
+                    </div>
+                    <span class="badge" th:classappend="${referral.status.name()}" th:text="${referral.status}">REGISTERED</span>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Scratch cards</h2>
+                        <p class="card-sub">Enter the new running total of cards bought this term. Only the difference earns commission.</p>
+                    </div>
+                </div>
+                    <form th:action="@{/super-admin/schools/{id}/cards(id=${referral.id})}" method="post">
+                        <div class="form-grid">
+                            <label class="field"><span class="label">Term</span><input class="input" name="termLabel" placeholder="2026/2027 Term 1" required></label>
+                            <label class="field"><span class="label">Total students</span><input class="input" type="number" name="totalStudents" min="1" required></label>
+                            <label class="field"><span class="label">Cards sold (total)</span><input class="input" type="number" name="cardsSold" min="0" required></label>
+                            <label class="field"><span class="label">Jigoe price per card</span><input class="input" type="number" name="cardPrice" step="0.01" min="0.01" required></label>
+                        </div>
+                        <div class="form-actions"><button class="btn btn-primary" type="submit">Update cards</button></div>
+                    </form>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Subscription</h2>
+                        <p class="card-sub">The school pays Jigoe monthly or per term. Enter what it actually paid. Each period can only be recorded once.</p>
+                    </div>
+                </div>
+                    <form th:action="@{/super-admin/schools/{id}/subscription(id=${referral.id})}" method="post">
+                        <div class="form-grid">
+                            <label class="field"><span class="label">Term</span><input class="input" name="termLabel" placeholder="2026/2027 Term 1" required></label>
+                            <label class="field"><span class="label">School pays</span><select class="select" name="billingCycle" id="cycle" required>
+                                <option value="TERMLY">Per term</option>
+                                <option value="MONTHLY">Monthly</option>
+                            </select></label>
+                            <label class="field" id="monthBox" hidden><span class="label">Month paid for</span><input class="input" type="month" name="month" id="monthInput"></label>
+                            <label class="field"><span class="label">Total students</span><input class="input" type="number" name="totalStudents" min="1" required></label>
+                            <label class="field"><span class="label">Amount paid</span><input class="input" type="number" name="amountPaid" step="0.01" min="0.01" required></label>
+                            <label class="field"><span class="label">Note (optional)</span><input class="input" name="note"></label>
+                        </div>
+                        <div class="form-actions"><button class="btn btn-primary" type="submit">Record subscription</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Terms</h2>
+                    </div>
+                </div>
+                <p class="muted" th:if="${#lists.isEmpty(terms)}">No activity recorded yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(terms)}">
+                    <table class="table stack">
+                        <thead><tr><th>Term</th><th class="num">Students</th><th class="num">Cards sold so far</th><th>Updated</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${terms}">
+                            <td class="cell-main" data-label="Term" th:text="${t.termLabel}">Term</td>
+                            <td class="num" data-label="Students" th:text="${t.totalStudents != null} ? ${t.totalStudents} : '-'">-</td>
+                            <td class="num" data-label="Cards sold so far" th:text="${t.cardsSold}">0</td>
+                            <td class="nowrap" data-label="Updated" th:text="${#temporals.format(t.updatedAt, 'dd MMM yyyy HH:mm')}">date</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <div>
+                        <h2 class="card-title">Commission records</h2>
+                    </div>
+                </div>
+                <p class="muted" th:if="${#lists.isEmpty(records)}">Nothing yet.</p>
+                <div class="table-wrap" th:unless="${#lists.isEmpty(records)}">
+                    <table class="table stack">
+                        <thead><tr><th>Date</th><th>Term</th><th>Source</th><th class="num">Jigoe received</th><th class="num">Rate</th><th class="num">Commission</th><th>Note</th></tr></thead>
+                        <tbody>
+                        <tr th:each="r : ${records}">
+                            <td class="nowrap" data-label="Date" th:text="${#temporals.format(r.createdAt, 'dd MMM yyyy HH:mm')}">date</td>
+                            <td data-label="Term" th:text="${r.termLabel}">Term</td>
+                            <td data-label="Source" th:text="${r.units != null ? r.units + ' cards x NGN ' + #numbers.formatDecimal(r.unitPrice, 1, 'COMMA', 0, 'POINT') : 'Subscription' + (r.periodLabel != null ? ' (' + r.periodLabel + ')' : '')}">Source</td>
+                            <td class="num" data-label="Jigoe received" th:text="${#numbers.formatDecimal(r.amountReceived, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            <td class="num" data-label="Rate" th:text="${#numbers.formatPercent(r.rate, 1, 0)}">20%</td>
+                            <td class="num strong" data-label="Commission" th:text="${#numbers.formatDecimal(r.commissionAmount, 1, 'COMMA', 2, 'POINT')}">0.00</td>
+                            <td data-label="Note" th:text="${r.note != null} ? ${r.note} : '-'">-</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    document.getElementById('menuBtn').addEventListener('click', function () {
+        document.body.classList.add('nav-open');
+    });
+    document.getElementById('scrim').addEventListener('click', function () {
+        document.body.classList.remove('nav-open');
+    });
+</script>
+<script>
+    var cycle = document.getElementById('cycle');
+    var monthBox = document.getElementById('monthBox');
+    var monthInput = document.getElementById('monthInput');
+    function syncCycle() {
+        var monthly = cycle.value === 'MONTHLY';
+        monthBox.hidden = !monthly;
+        monthInput.required = monthly;
+    }
+    cycle.addEventListener('change', syncCycle);
+    syncCycle();
+</script>
+</body>
+</html>
