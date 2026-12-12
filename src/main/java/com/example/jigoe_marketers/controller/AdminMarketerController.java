@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,6 +36,17 @@ public class AdminMarketerController {
             redirect.addFlashAttribute("createdEmail", created.marketer().getEmail());
             redirect.addFlashAttribute("createdCode", created.marketer().getReferralCode());
             redirect.addFlashAttribute("createdPassword", created.temporaryPassword());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            redirect.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/super-admin/marketers";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String delete(@PathVariable Long id, RedirectAttributes redirect) {
+        try {
+            String name = marketers.deleteMarketer(id);
+            redirect.addFlashAttribute("success", name + " was deleted.");
         } catch (IllegalArgumentException | IllegalStateException e) {
             redirect.addFlashAttribute("error", e.getMessage());
         }

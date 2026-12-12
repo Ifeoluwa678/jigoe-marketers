@@ -36,6 +36,7 @@
 
         <main class="page">
             <div class="alert alert-error" th:if="${error}"><span th:text="${error}">Error</span></div>
+            <div class="alert alert-success" th:if="${success}"><span th:text="${success}">Success</span></div>
 
             <div class="card" th:if="${createdName}">
                 <div class="card-head">
@@ -79,7 +80,7 @@ Give this code to every school you invite.</pre>
                 <p class="muted" th:if="${#lists.isEmpty(marketers)}">No marketers yet.</p>
                 <div class="table-wrap" th:unless="${#lists.isEmpty(marketers)}">
                     <table class="table stack">
-                        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Referral code</th><th>Joined</th></tr></thead>
+                        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Referral code</th><th>Joined</th><th></th></tr></thead>
                         <tbody>
                         <tr th:each="m : ${marketers}">
                             <td class="cell-main" data-label="Name" th:text="${m.name}">Name</td>
@@ -87,6 +88,12 @@ Give this code to every school you invite.</pre>
                             <td data-label="Phone" th:text="${m.phone}">phone</td>
                             <td data-label="Referral code"><span class="code-pill" th:text="${m.referralCode}">JGE-XXXXXX</span></td>
                             <td class="nowrap" data-label="Joined" th:text="${#temporals.format(m.createdAt, 'dd MMM yyyy')}">date</td>
+                            <td data-label="">
+                                <form th:action="@{/super-admin/marketers/{id}/delete(id=${m.id})}" method="post"
+                                      th:attr="onsubmit=|return confirm('Delete ${m.name}? This cannot be undone.')|">
+                                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                                </form>
+                            </td>
                         </tr>
                         </tbody>
                     </table>

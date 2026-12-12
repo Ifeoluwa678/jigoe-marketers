@@ -1,9 +1,11 @@
 package com.example.jigoe_marketers.service;
 
 import com.example.jigoe_marketers.dao.UserRepository;
+import com.example.jigoe_marketers.dao.WithdrawalRepository;
 import com.example.jigoe_marketers.model.Role;
 import com.example.jigoe_marketers.model.User;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,7 @@ public class MarketerService {
 
     private final SecureRandom random = new SecureRandom();
     private final UserRepository users;
+    private final WithdrawalRepository withdrawals;
     private final PasswordEncoder encoder;
 
     // The temporary password is only available here, once. Only the hash is stored.
@@ -77,6 +80,27 @@ public class MarketerService {
         User marketer = users.findById(marketerId)
                 .orElseThrow(() -> new IllegalArgumentException("Marketer not found"));
         marketer.setBankDetails(clean);
+    }
+
+    // Only marketers with no records can be deleted, so payment history is never lost.
+    @Transactional
+    public String deleteMarketer(Long id) {
+        User marketer = users.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Marketer not found"));
+        if (marketer.getRole() != Role.MARKETER) {
+            throw new IllegalArgumentException("Only marketer accounts can be deleted here");
+        }
+        String name = marketer.getName();
+        if (!withdrawals.findByMarketerOrderByRequestedAtDesc(marketer).isEmpty()) {
+            throw new IllegalStateException(name + " has withdrawal records, so the account can't be deleted.");
+        }
+        try {
+            users.delete(marketer);
+            users.flush(); // forces the database check now, so we can catch it
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalStateException(name + " has schools or commission records, so the account can't be deleted.");
+        }
+        return name;
     }
 
     private String newReferralCode() {
