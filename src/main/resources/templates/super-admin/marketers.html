@@ -90,7 +90,8 @@ Give this code to every school you invite.</pre>
                             <td class="nowrap" data-label="Joined" th:text="${#temporals.format(m.createdAt, 'dd MMM yyyy')}">date</td>
                             <td data-label="">
                                 <form th:action="@{/super-admin/marketers/{id}/delete(id=${m.id})}" method="post"
-                                      th:attr="onsubmit=|return confirm('Delete ${m.name}? This cannot be undone.')|">
+                                      th:data-name="${m.name}"
+                                      onsubmit="return confirm('Delete ' + this.dataset.name + '? This cannot be undone.')">
                                     <button class="btn btn-danger btn-sm" type="submit">Delete</button>
                                 </form>
                             </td>
